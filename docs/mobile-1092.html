@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Готовность работ · Мобильная разработка 1092</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #14213a;
+      --muted: #4b5c75;
+      --line: #e0e6f0;
+      --paper: #fff;
+      --background: #f5f7fb;
+      --blue: #1759d1;
+      --blue-dark: #0b418f;
+      --teal: #087c71;
+      --track: #edf1f8;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--background); }
+    main { max-width: 1080px; margin: auto; padding: 48px 24px 64px; }
+    h1 { font-size: clamp(2rem, 5vw, 3.25rem); letter-spacing: -.055em; line-height: 1.08; margin: 10px 0 14px; }
+    h2 { font-size: 1rem; margin: 0; }
+    p { margin: 0; line-height: 1.55; }
+    .context { color: var(--blue-dark); font-size: .9rem; font-weight: 720; }
+    .subtitle { color: var(--muted); font-size: .96rem; }
+    .metrics { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 24px 0; }
+    .metric { padding: 15px 18px; border: 1px solid var(--line); border-radius: 12px; background: var(--paper); }
+    .metric strong { display: block; font-size: 1.65rem; line-height: 1.15; font-variant-numeric: tabular-nums; }
+    .metric span { display: block; margin-top: 5px; font-size: .84rem; color: var(--muted); }
+    .panel, .method { border: 1px solid var(--line); border-radius: 14px; background: var(--paper); overflow: hidden; }
+    .toolbar { display: flex; padding: 14px 18px; gap: 12px; justify-content: space-between; align-items: end; }
+    label { display: grid; gap: 4px; font-size: .8rem; color: var(--muted); font-weight: 650; }
+    input, select {
+      max-width: 100%; padding: 8px 10px; min-height: 37px; border: 1px solid #cbd6e6;
+      border-radius: 7px; background: var(--paper); color: var(--ink); font: inherit; font-size: .9rem;
+    }
+    input { width: 220px; }
+    :focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+    .grid { display: grid; grid-template-columns: minmax(124px, 1.15fr) minmax(115px, 1.7fr) minmax(72px, 1.2fr); gap: 20px; align-items: center; }
+    .head { padding: 13px 18px; background: #eaf0fb; color: #284368; font-size: .85rem; font-weight: 720; border-block: 1px solid var(--line); }
+    .student + .student { border-top: 1px solid var(--line); }
+    .student summary { list-style: none; padding: 12px 18px; cursor: pointer; min-height: 49px; }
+    .student summary::-webkit-details-marker { display: none; }
+    .student summary:hover, .student[open] summary { background: #f4f7fd; }
+    .name { font-weight: 710; display: flex; gap: 7px; align-items: center; }
+    .name::before { content: ""; width: 6px; height: 6px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); flex: 0 0 6px; margin: 0 4px 0 1px; }
+    .student[open] .name::before { transform: rotate(45deg); }
+    .measure { display: grid; grid-template-columns: 3.1ch minmax(0, 1fr); align-items: center; gap: 9px; font-variant-numeric: tabular-nums; font-size: .91rem; }
+    .measure.progress { grid-template-columns: 5ch minmax(0, 1fr); }
+    .track { height: 8px; border-radius: 10px; background: var(--track); overflow: hidden; }
+    .fill { height: 100%; display: block; border-radius: inherit; background: var(--blue); }
+    .commits .fill { background: var(--teal); }
+    .empty { color: var(--muted); font-size: .85rem; }
+    .info { border-top: 1px solid var(--line); padding: 14px 18px 17px 38px; font-size: .88rem; color: var(--muted); }
+    .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px 15px; padding: 0; margin: 0 0 12px; list-style: none; }
+    .checks li { display: flex; gap: 7px; align-items: flex-start; }
+    .checks b { color: var(--teal); min-width: 13px; }
+    .checks .pending { color: var(--muted); }
+    .repo-links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; }
+    a { color: var(--blue-dark); text-underline-offset: 3px; overflow-wrap: anywhere; }
+    .message { padding: 20px 18px; color: var(--muted); }
+    .method { margin-top: 24px; padding: 16px 18px; color: var(--muted); font-size: .88rem; }
+    .method h2 { margin-bottom: 8px; color: var(--ink); }
+    .method p + p { margin-top: 8px; }
+    @media (max-width: 620px) {
+      main { padding: 25px 12px 40px; }
+      .metrics { gap: 6px; margin-block: 18px; }
+      .metric { padding: 11px 8px; }
+      .metric strong { font-size: 1.35rem; }
+      .metric span { font-size: .72rem; }
+      .toolbar, .head, .student summary { padding-inline: 10px; }
+      .toolbar { gap: 8px; }
+      .toolbar label { min-width: 0; flex: 1; }
+      .toolbar input, .toolbar select { min-width: 0; width: 100%; }
+      .grid { grid-template-columns: minmax(92px, 1.1fr) minmax(82px, 1fr) minmax(62px, .7fr); gap: 8px; }
+      .head { font-size: .73rem; }
+      .student summary { font-size: .85rem; }
+      .name { gap: 3px; }
+      .name::before { margin-right: 1px; }
+      .measure { gap: 4px; font-size: .82rem; }
+      .info { padding-inline: 18px 10px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="context">Группа 1092 · Мобильная разработка</p>
+      <h1>Готовность работ</h1>
+      <p class="subtitle">Период проверки · 1 сентября — 17 декабря 2026</p>
+    </header>
+
+    <section class="metrics" aria-label="Сводка проверки">
+      <div class="metric"><strong id="student-count"></strong><span>В списке группы</span></div>
+      <div class="metric"><strong id="complete-count"></strong><span>Все критерии подтверждены</span></div>
+      <div class="metric"><strong id="missing-count"></strong><span>Без подтверждённой ссылки</span></div>
+    </section>
+
+    <section class="panel" aria-label="Готовность и коммиты по студентам">
+      <div class="toolbar">
+        <label>Фамилия <input id="query" type="search" placeholder="Поиск по фамилии" autocomplete="off"></label>
+        <label>Сортировка
+          <select id="sort">
+            <option value="ready">По готовности</option>
+            <option value="commits">По коммитам</option>
+            <option value="surname">По фамилии</option>
+          </select>
+        </label>
+      </div>
+      <div class="grid head" aria-hidden="true"><span>Фамилия</span><span>Готовность</span><span>Коммиты</span></div>
+      <div id="rows"></div>
+      <p id="no-results" class="message" hidden role="status">По этой фамилии ничего не найдено.</p>
+    </section>
+
+    <section class="method" aria-labelledby="method-title">
+      <h2 id="method-title">Как рассчитаны показатели</h2>
+      <p>Готовность — доля подтверждённых пунктов из девяти с одинаковым весом. Учитываются авторизация, чтение и запись в БД, исходники Flutter, сборка Web в Actions, публикация Flutter Web на Pages, APK, FutureBuilder и Navigator.</p>
+      <p>Коммиты — число уникальных коммитов с 1 сентября 2026 года по московскому времени в указанных репозиториях и ветках, включая автоматические. Для отбора используется дата автора коммита. Число коммитов не влияет на готовность. Для строк без подтверждённой ссылки показатели отсутствуют.</p>
+    </section>
+  </main>
+
+  <script id="snapshot" type="application/json">
+[{"surname": "Адушева", "checks": [1, 2, 3, 4], "commits": 21, "repos": ["lizadush/lizadush.github.io", "lizadush/flutter"], "note": "Сборка APK завершилась ошибкой."}, {"surname": "Алексеев", "checks": [1, 2, 3, 4, 5, 6], "commits": 36, "repos": ["H-Bombe/H-Bombe.github.io", "H-Bombe/APK-FLUT", "H-Bombe/flutter_counter"], "note": ""}, {"surname": "Батин", "checks": [1, 2, 3, 4, 5, 6, 7], "commits": 30, "repos": ["ysswide2000/ysswide2000.github.io"], "note": ""}, {"surname": "Боков", "checks": [1, 2, 3, 4, 6], "commits": 45, "repos": ["Bread-dogcream/Bread-dogcream.github.io", "Bread-dogcream/apk"], "note": "Проверенная сборка APK завершилась ошибкой."}, {"surname": "Буренко", "checks": [1, 4, 5, 6, 7], "commits": 11, "repos": ["ynwwa/ynwwa.github.io", "ynwwa/nexus_app"], "note": "Четыре коммита в репозитории сайта и семь в репозитории Flutter."}, {"surname": "Буянов", "checks": [1, 2, 3, 4, 5, 6, 7], "commits": 29, "repos": ["InsomniaItsMe/InsomniaItsMe.github.io", "InsomniaItsMe/mobile-app"], "note": ""}, {"surname": "Васильев", "checks": [1, 2, 3, 4], "commits": 24, "repos": ["Richoredik/richoredik.github.io", "Richoredik/apk"], "note": ""}, {"surname": "Галямова", "checks": null, "commits": null, "repos": [], "note": "В исходной таблице нет ссылки на GitHub."}, {"surname": "Жукова", "checks": [1, 2, 3, 4, 5, 6, 9], "commits": 21, "repos": ["plbbnnm/plbbnnm.github.io"], "note": ""}, {"surname": "Иванов", "checks": [1, 2, 3, 4, 5, 6, 7], "commits": 17, "repos": ["Mikhail-69/Mikhail-69.github.io"], "note": ""}, {"surname": "Иванова", "checks": [], "commits": 6, "repos": ["CridesGar/CridesGar.github.io"], "note": "Найдена статическая галерея."}, {"surname": "Казарян", "checks": [1, 2, 3, 4, 5, 6, 7], "commits": 28, "repos": ["keiz52/keiz52.github.io"], "note": ""}, {"surname": "Киселев", "checks": [], "commits": 1, "repos": ["calendula88/calendula88.github.io", "calendula88/apk"], "note": "Есть статический сайт. Репозиторий APK пуст."}, {"surname": "Клопова", "checks": [1, 2, 3], "commits": 104, "repos": ["MimoProhodimo/Mimo_Prohodimo.github.io", "MimoProhodimo/Num_Of_The_Day"], "note": ""}, {"surname": "Комков", "checks": null, "commits": null, "repos": [], "note": "В исходной таблице нет ссылки на GitHub."}, {"surname": "Коробкова", "checks": [1, 2, 3, 4, 5, 6, 7], "commits": 18, "repos": ["iamkorobkovamaria/iamkorobkovamaria.github.io"], "note": ""}, {"surname": "Ларкина", "checks": [1, 2, 3, 4, 5, 6, 7], "commits": 55, "repos": ["ksssen16/ksssen16.github.io", "ksssen16/pickmepie"], "note": ""}, {"surname": "Лебедева", "checks": [1, 2, 3, 4, 5, 6, 7], "commits": 24, "repos": ["nastya6376/nastya6376.github.io", "nastya6376/pickmepie"], "note": ""}, {"surname": "Линнас", "checks": [1, 2, 3, 4, 5, 6, 7, 9], "commits": 19, "repos": ["linnas19/linnas19.github.io", "linnas19/prilfarebase"], "note": "В Dart-коде найден Navigator. FutureBuilder не найден."}, {"surname": "Лобанова", "checks": [1, 2, 3, 4], "commits": 62, "repos": ["wnslp4/wnslp4.github.io", "wnslp4/wnslp44.github.io", "wnslp4/fluttercheck"], "note": "Операции с базой есть на сайте. Flutter-исходники найдены в форке."}, {"surname": "Резвов", "checks": [1, 2, 3, 4, 6, 7, 9], "commits": 9, "repos": ["RezMir1/default-timer", "RezMir1/mobile-apps-rezvov-23_1092"], "note": "Flutter Web опубликован. В Dart-коде найден Navigator, в Releases есть APK."}, {"surname": "Романенко", "checks": [1, 2, 3, 4, 5, 6, 7], "commits": 34, "repos": ["sasak1707/mobile-app", "sasak1707/sasak1707.github.io"], "note": ""}, {"surname": "Серебряков", "checks": [1, 2, 3], "commits": 6, "repos": ["Serebryakoffich/DevMobApp"], "note": ""}, {"surname": "Тутаев", "checks": [1, 4, 6], "commits": 11, "repos": ["edtf491/edtf491.github.io", "edtf491/apk"], "note": "Flutter Web опубликован. Проверенная сборка APK завершилась ошибкой."}, {"surname": "Шаныгин", "checks": [1, 2, 3, 4, 5, 6], "commits": 65, "repos": ["PavelShanigin/pavelshanygin"], "note": "На Pages опубликован Flutter Web. Готовый APK не подтверждён."}]
+  </script>
+  <script>
+    const students = JSON.parse(document.getElementById("snapshot").textContent);
+    const criteria = [
+      "Авторизация", "Чтение из БД", "Запись в БД", "Исходники Flutter",
+      "Сборка Web в Actions", "Flutter Web на Pages", "APK",
+      "FutureBuilder", "Navigator"
+    ];
+    const collator = new Intl.Collator("ru");
+    const maximumCommits = Math.max(1, ...students.map(student => student.commits ?? 0));
+    const query = document.getElementById("query");
+    const sort = document.getElementById("sort");
+    const rows = document.getElementById("rows");
+
+    document.getElementById("student-count").textContent = students.length;
+    document.getElementById("complete-count").textContent = students.filter(student => student.checks?.length === criteria.length).length;
+    document.getElementById("missing-count").textContent = students.filter(student => student.checks === null).length;
+
+    function element(tag, classes, content) {
+      const node = document.createElement(tag);
+      if (classes) node.className = classes;
+      if (content !== undefined) node.textContent = content;
+      return node;
+    }
+
+    function measure(value, max, classes, title) {
+      if (value === null) return element("span", "empty", "Нет данных");
+      const percentage = Math.round(value / max * 100);
+      const group = element("span", "measure " + classes);
+      const valueLabel = classes === "progress" ? percentage + "%" : String(value);
+      group.append(element("span", "", valueLabel));
+      group.title = title;
+      const track = element("span", "track");
+      track.setAttribute("aria-hidden", "true");
+      const fill = element("span", "fill");
+      fill.style.width = percentage + "%";
+      track.append(fill);
+      group.append(track);
+      return group;
+    }
+
+    function repoLink(spec) {
+      const [repo, branch] = spec.split("@");
+      const link = element("a", "", branch ? repo + " · " + branch : repo);
+      link.href = "https://github.com/" + repo + (branch ? "/tree/" + encodeURIComponent(branch) : "");
+      return link;
+    }
+
+    function studentRow(student) {
+      const row = element("details", "student");
+      const summary = element("summary", "grid");
+      summary.append(
+        element("span", "name", student.surname),
+        measure(student.checks?.length ?? null, criteria.length, "progress", (student.checks?.length ?? 0) + " из " + criteria.length),
+        measure(student.commits, maximumCommits, "commits", student.other ? "Автоматических коммитов: " + student.other : "")
+      );
+
+      const info = element("div", "info");
+      if (student.checks !== null) {
+        const list = element("ul", "checks");
+        criteria.forEach((criterion, index) => {
+          const passed = student.checks.includes(index + 1);
+          const item = element("li");
+          const mark = element("b", passed ? "" : "pending", passed ? "✓" : "○");
+          mark.setAttribute("aria-label", passed ? "Подтверждено" : "Не подтверждено");
+          item.append(mark, element("span", "", criterion));
+          list.append(item);
+        });
+        info.append(list);
+      }
+      if (student.note) info.append(element("p", "", student.note));
+      if (student.repos.length) {
+        const links = element("div", "repo-links");
+        links.append(...student.repos.map(repoLink));
+        info.append(links);
+      }
+      row.append(summary, info);
+      return row;
+    }
+
+    function redraw() {
+      const text = query.value.trim().toLocaleLowerCase("ru");
+      const visible = students.filter(student => student.surname.toLocaleLowerCase("ru").includes(text));
+      visible.sort((a, b) => {
+        const byName = collator.compare(a.surname, b.surname);
+        if (sort.value === "commits") return (b.commits ?? -1) - (a.commits ?? -1) || byName;
+        if (sort.value === "ready") return (b.checks?.length ?? -1) - (a.checks?.length ?? -1) || byName;
+        return byName;
+      });
+      rows.replaceChildren(...visible.map(studentRow));
+      document.getElementById("no-results").hidden = visible.length > 0;
+    }
+
+    query.addEventListener("input", redraw);
+    sort.addEventListener("change", redraw);
+    redraw();
+  </script>
+</body>
+</html>
