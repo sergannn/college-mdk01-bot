@@ -50,16 +50,11 @@
     .name::before { content: ""; width: 6px; height: 6px; border: solid var(--muted); border-width: 0 1.5px 1.5px 0; transform: rotate(-45deg); flex: 0 0 6px; margin: 0 4px 0 1px; }
     .student[open] .name::before { transform: rotate(45deg); }
     .measure { display: grid; grid-template-columns: 3.1ch minmax(0, 1fr); align-items: center; gap: 9px; font-variant-numeric: tabular-nums; font-size: .91rem; }
-    .measure.progress { grid-template-columns: 5ch minmax(0, 1fr); }
     .track { height: 8px; border-radius: 10px; background: var(--track); overflow: hidden; }
     .fill { height: 100%; display: block; border-radius: inherit; background: var(--blue); }
     .commits .fill { background: var(--teal); }
     .empty { color: var(--muted); font-size: .85rem; }
     .info { border-top: 1px solid var(--line); padding: 14px 18px 17px 38px; font-size: .88rem; color: var(--muted); }
-    .checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 8px 15px; padding: 0; margin: 0 0 12px; list-style: none; }
-    .checks li { display: flex; gap: 7px; align-items: flex-start; }
-    .checks b { color: var(--teal); min-width: 13px; }
-    .checks .pending { color: var(--muted); }
     .repo-links { display: flex; flex-wrap: wrap; gap: 4px 14px; margin-top: 8px; }
     a { color: var(--blue-dark); text-underline-offset: 3px; overflow-wrap: anywhere; }
     .message { padding: 20px 18px; color: var(--muted); }
@@ -84,6 +79,12 @@
       .measure { gap: 4px; font-size: .82rem; }
       .info { padding-inline: 18px 10px; }
     }
+    .badges { display: flex; flex-wrap: wrap; gap: 5px; }
+    .badge { color: #23476e; background: #eaf0fb; border-radius: 6px; padding: 3px 6px; font-size: .75rem; }
+    .evidence { margin: 0 0 12px; display: grid; grid-template-columns: minmax(85px, 125px) 1fr; gap: 7px 12px; }
+    .evidence dt { font-weight: 720; color: var(--ink); }
+    .evidence dd { margin: 0; overflow-wrap: anywhere; }
+    .info p + p { margin-top: 6px; }
   </style>
 </head>
 <body>
@@ -92,58 +93,57 @@
       <p class="context">Группа 25290909/3091 · МДК 01.01</p>
       <h1>Проверка работ</h1>
       <p class="subtitle">Период проверки · 1 сентября — 19 декабря 2026</p>
-      <p class="subtitle">Процент показывает долю найденных технических признаков. Задания группы перечислены ниже.</p>
     </header>
 
     <section class="metrics" aria-label="Сводка проверки">
       <div class="metric"><strong id="student-count"></strong><span>В списке группы</span></div>
-      <div class="metric"><strong id="complete-count"></strong><span>Все 9 признаков найдены</span></div>
-      <div class="metric"><strong id="missing-count"></strong><span>Без подтверждённой ссылки</span></div>
+      <div class="metric"><strong id="repo-count"></strong><span>Найдены репозитории</span></div>
+      <div class="metric"><strong id="flutter-count"></strong><span>Загружается Flutter Web</span></div>
     </section>
 
-    <section class="panel" aria-label="Технические признаки и коммиты по студентам">
+    <section class="panel" aria-label="Результаты по студентам">
       <div class="toolbar">
         <label>Фамилия <input id="query" type="search" placeholder="Поиск по фамилии" autocomplete="off"></label>
         <label>Сортировка
           <select id="sort">
-            <option value="ready">По доле признаков</option>
-            <option value="commits">По коммитам</option>
             <option value="surname">По фамилии</option>
+            <option value="commits">По коммитам</option>
           </select>
         </label>
       </div>
-      <div class="grid head" aria-hidden="true"><span>Фамилия</span><span>Доля признаков</span><span>Коммиты</span></div>
+      <div class="grid head" aria-hidden="true"><span>Фамилия</span><span>Что найдено</span><span>Коммиты</span></div>
       <div id="rows"></div>
       <p id="no-results" class="message" hidden role="status">По этой фамилии ничего не найдено.</p>
     </section>
 
-
     <section class="method" aria-labelledby="tg-title">
-      <h2 id="tg-title">Задания из Telegram</h2>
-      <p>В сентябре в чате «МДК 01.01» задали сайт с меню, HTML-таблицей и отдельной страницей Bootstrap. В октябре указали вход через Google, GitHub и Apple с Firebase и Supabase, выход из аккаунта и отдельный вход по почте и паролю в Supabase.</p>
-      <p>В ноябре и декабре задали форму записи и список данных из Firebase Realtime Database, чтение и запись в Firestore, проверку пушей на сайте и во Flutter, а также workflow со сборкой Flutter Web и публикацией. 19 декабря Firebase Hosting предложили как альтернативу GitHub Pages.</p>
-      <p><strong>Firestore.</strong> Чтение и запись подтверждены у Быстрова, Гладкова, Ибратуллоевой, Ильянка, Каменчука, Кузнецова, Марковой и Стадник. У Имамбаева найдена запись через REST.</p>
-      <p><strong>Веб-пуши.</strong> Получение токена, явная регистрация service worker и фоновый обработчик есть у Быстрова, Гладкова и Кузнецова. У Ильянка есть получение токена и опубликованный worker. У Васильева есть привязка веб-пушей к Flutter Web. Проверка проводилась по коду и опубликованным файлам, доставка уведомлений не проверялась.</p>
-      <p><strong>Flutter Web и хостинг.</strong> У Быстрова и Васильева подтверждены успешная сборка через Actions и доступный Flutter Web. У Катаевой, Марковой и Шеиной есть готовая сборка на Pages. Публикацию на Firebase Hosting не подтвердил.</p>
-      <p><strong>Конфигурации Firebase.</strong> В доступном коде и проверенных опубликованных сборках совпадений ключей между студентами группы не найдено.</p>
+      <h2 id="tg-title">Задания группы из Telegram</h2>
+      <p><strong>Сайт.</strong> Опубликовать страницы с меню, HTML-таблицей и вёрсткой на Bootstrap. Задание от 24 сентября.</p>
+      <p><strong>Авторизация.</strong> Настроить вход через Google, GitHub и Apple с Firebase и Supabase, добавить выход. Для Supabase также задали вход по почте и паролю. Задания от 29 октября.</p>
+      <p><strong>Базы данных.</strong> Сделать список данных и форму добавления в Firebase Realtime Database, затем попробовать чтение и запись в Firestore. Задания от 6 ноября, 2 и 12 декабря.</p>
+      <p><strong>Flutter Web.</strong> Добавить workflow, который запускает <code>flutter build web</code> и публикует результат. Задание от 12 декабря. Firebase Hosting предложили 19 декабря как альтернативу GitHub Pages.</p>
+      <p><strong>Пуши.</strong> Проверить уведомления на сайте и во Flutter. Для сайта требовались получение токена и регистрация service worker. Задания от 12 и 19 декабря.</p>
     </section>
 
     <section class="method" aria-labelledby="method-title">
-      <h2 id="method-title">Как рассчитаны показатели</h2>
-      <p>Для сравнения с другими группами проверены девять технических признаков с одинаковым весом. Это авторизация, чтение и запись в БД, исходники Flutter, сборка Web в Actions, публикация Flutter Web на Pages, APK, FutureBuilder и Navigator. В проверенных заданиях группы 3091 я не нашёл требований к APK, FutureBuilder и Flutter Navigator.</p>
-      <p>Коммиты — число уникальных коммитов с 1 сентября 2026 года по московскому времени в указанных репозиториях и ветках, включая автоматические. Для отбора используется дата автора коммита. Число коммитов не влияет на готовность. Для строк без подтверждённой ссылки показатели отсутствуют.</p>
+      <h2 id="method-title">Как читать отчёт</h2>
+      <p>Плашка означает, что в этом разделе есть подтверждения. Нажмите на фамилию, чтобы увидеть конкретные признаки и ссылки. Вход, операции с БД и пуши проверялись по коду. Успешный вход и доставку уведомлений проверка кода не подтверждает.</p>
+      <p>Коммиты — уникальные коммиты с 1 сентября 2026 года по московскому времени в перечисленных репозиториях, включая автоматические. Фильтр применён к дате автора коммита.</p>
+      <p>В проверенном коде и доступных сборках совпадений ключей Firebase между студентами группы не найдено.</p>
     </section>
   </main>
 
   <script id="snapshot" type="application/json">
-[{"surname": "Акулов", "checks": [], "commits": 1, "repos": ["LOOPRIYA/sistema-tehnologa"], "note": "Табличные ссылки недоступны. На том же аккаунте найден статический сайт."}, {"surname": "Асадуллин", "checks": [], "commits": 6, "repos": ["KATAFALKINS/KATAFALKINS.github.io", "KATAFALKINS/TEST"], "note": "На Pages корень возвращает 404. В Git файл назван Index.html."}, {"surname": "Богданов", "checks": null, "commits": null, "repos": [], "note": "Ссылка на работу не найдена."}, {"surname": "Богданова", "checks": [1], "commits": 27, "repos": ["Valeriya00q/252909093091", "Valeriya00q/Valeriya00q.github.io"], "note": ""}, {"surname": "Бохан", "checks": [1], "commits": 97, "repos": ["reddflower/reddflower.github.io"], "note": ""}, {"surname": "Быстров", "checks": [1, 2, 3, 4, 5, 6], "commits": 22, "repos": ["Matrixxhagg/Matrixxhagg.github.io", "Matrixxhagg/flutter-web-app"], "note": "В Firestore есть чтение и запись. Веб-пуши реализованы в коде."}, {"surname": "Васильев", "checks": [1, 2, 3, 4, 5, 6], "commits": 89, "repos": ["Mol4868/Mol4868.github.io"], "note": "Есть веб-пуши и их подключение из Flutter Web."}, {"surname": "Войлокова", "checks": [1], "commits": 22, "repos": ["vavoylokova-afk/vavoylokova-afk.github.io"], "note": "Сайт открывается, файл index.html в нижнем регистре. Есть страницы с таблицей, Bootstrap и Flexbox. По адресу /flutter/ файлы flutter_bootstrap.js и main.dart.js возвращают 404."}, {"surname": "Гладков", "checks": [1, 2, 3], "commits": 53, "repos": ["ST1LF/ST1LF.github.io", "ST1LF/googlin", "ST1LF/login"], "note": "В Firestore есть чтение и запись. Веб-пуши реализованы в коде."}, {"surname": "Григорьев", "checks": [], "commits": 2, "repos": ["grigorevivannk-coder/hubbr.github.io"], "note": "Статические файлы."}, {"surname": "Григорьева", "checks": [1, 2, 3], "commits": 22, "repos": ["ogbbae/firebase", "ogbbae/gdzss", "ogbbae/ogbbae.github.io"], "note": ""}, {"surname": "Ибратуллоева", "checks": [1, 2, 3], "commits": 41, "repos": ["luzz08/luzz08.github.io"], "note": "В Firestore есть чтение и запись."}, {"surname": "Иванов", "checks": [1, 3], "commits": 14, "repos": ["Klaponko9/github-auth-demo", "Klaponko9/github_jojo", "Klaponko9/klaponko9.github.io"], "note": ""}, {"surname": "Игнатенок", "checks": [], "commits": 5, "repos": ["ariignatenok/ariignatenok.github.io", "ariignatenok/arina"], "note": "По ссылкам из таблицы найдены статические файлы. Отдельный планировщик расписания содержит 255 коммитов и не входит в эту проверку."}, {"surname": "Ильянок", "checks": [1, 2, 3], "commits": 18, "repos": ["k1ksz/k1ks.github.io", "k1ksz/k1ksgg.github.io"], "note": "В Firestore есть чтение и запись. Найдены получение токена и опубликованный service worker."}, {"surname": "Имамбаев", "checks": [1, 3], "commits": 18, "repos": ["nreizor/nreizor.github.io", "nreizor/ricardo-login", "nreizor/ricardo_database", "nreizor/ricardo_new"], "note": "Запись в Firestore через REST."}, {"surname": "Каменчук", "checks": [1, 2, 3], "commits": 7, "repos": ["Sashka52SPB/Sashka52SPB.github.io"], "note": "В Firestore есть чтение и запись."}, {"surname": "Катаева", "checks": [1, 2, 3, 6], "commits": 18, "repos": ["Issa00113/Issa00113.github.io"], "note": ""}, {"surname": "Киркина", "checks": [1, 2, 3], "commits": 12, "repos": ["kdkirkina-max/kdkirkina-max.github.io"], "note": "Сайт открывается. В исходной таблице сохранилась отметка 404."}, {"surname": "Кузнецов", "checks": [1, 2, 3], "commits": 6, "repos": ["Infidimouls/infidimouls"], "note": "В Firestore есть чтение и запись. Веб-пуши реализованы в коде."}, {"surname": "Маркова", "checks": [1, 2, 3, 6], "commits": 65, "repos": ["marina-markova08/marina-markova08.github.io"], "note": "В Firestore есть чтение и запись."}, {"surname": "Михальцевич", "checks": [1, 2, 3], "commits": 11, "repos": ["Krutik0503/Krutik0503.github.io"], "note": ""}, {"surname": "Стадник", "checks": [1, 2, 3], "commits": 5, "repos": ["7fsyt66dmk-spec/7fsyt66dmk-spec.github.io"], "note": "В Firestore есть чтение и запись на собственном сайте."}, {"surname": "Траньков", "checks": [], "commits": 2, "repos": ["evernight180/evernight180.github.io", "evernight180/test.txt"], "note": "Статический сайт."}, {"surname": "Филатова", "checks": [1, 2, 3], "commits": 29, "repos": ["sqff4x-lgtm/firebase-auth-page", "sqff4x-lgtm/mdk3091", "sqff4x-lgtm/sqff4x-lgtm.github.io"], "note": ""}, {"surname": "Черных", "checks": [1], "commits": 28, "repos": ["konstantincernyh6-creator/konstantincernyh6-creator.github.io"], "note": "Собственный сайт с авторизацией."}, {"surname": "Чурина", "checks": [1, 2, 3], "commits": 24, "repos": ["churmilana09-crypto/churmilana09-crypto.github.io"], "note": ""}, {"surname": "Шеина", "checks": [1, 2, 3, 6], "commits": 28, "repos": ["roseillses/roseillses.github.io"], "note": ""}]
+[{"surname": "Акулов", "commits": 1, "repos": ["LOOPRIYA/sistema-tehnologa"], "evidence": {"site": ["Сайт открывается"], "auth": [], "database": [], "flutter": [], "push": []}, "sites": ["https://loopriya.github.io/sistema-tehnologa/"], "flutterPages": [], "note": "Табличные ссылки недоступны. На том же аккаунте найден статический сайт."}, {"surname": "Асадуллин", "commits": 6, "repos": ["KATAFALKINS/KATAFALKINS.github.io", "KATAFALKINS/TEST"], "evidence": {"site": [], "auth": [], "database": [], "flutter": [], "push": []}, "sites": [], "flutterPages": [], "note": "На Pages корень возвращает 404. В Git файл назван Index.html."}, {"surname": "Богданов", "commits": null, "repos": [], "evidence": {"site": [], "auth": [], "database": [], "flutter": [], "push": []}, "sites": [], "flutterPages": [], "note": "Ссылка на работу не найдена."}, {"surname": "Богданова", "commits": 27, "repos": ["Valeriya00q/252909093091", "Valeriya00q/Valeriya00q.github.io"], "evidence": {"site": ["Сайт открывается", "ссылки меню"], "auth": ["вход через Firebase", "провайдеры в коде — Google, GitHub", "вход по почте и паролю", "выход из аккаунта"], "database": [], "flutter": [], "push": []}, "sites": ["https://valeriya00q.github.io/"], "flutterPages": [], "note": ""}, {"surname": "Бохан", "commits": 97, "repos": ["reddflower/reddflower.github.io"], "evidence": {"site": ["Сайт открывается", "ссылки меню", "HTML-таблица", "подключение Bootstrap"], "auth": ["вход через Firebase", "провайдеры в коде — Google, GitHub", "выход из аккаунта"], "database": [], "flutter": [], "push": []}, "sites": ["https://reddflower.github.io/"], "flutterPages": [], "note": ""}, {"surname": "Быстров", "commits": 22, "repos": ["Matrixxhagg/Matrixxhagg.github.io", "Matrixxhagg/flutter-web-app"], "evidence": {"site": ["Сайт открывается", "подключение Bootstrap"], "auth": ["вход через Firebase", "провайдеры в коде — Google, GitHub", "вход по почте и паролю", "выход из аккаунта"], "database": ["Firestore — чтение и запись"], "flutter": ["Flutter-исходники в Git", "успешная Web-сборка в Actions", "Flutter Web загружается на Pages"], "push": ["получение FCM-токена", "регистрация service worker", "фоновый обработчик push"]}, "sites": ["https://matrixxhagg.github.io/", "https://matrixxhagg.github.io/flutter-web-app/"], "flutterPages": ["https://matrixxhagg.github.io/flutter-web-app/"], "note": "В Firestore есть чтение и запись. Веб-пуши реализованы в коде."}, {"surname": "Васильев", "commits": 89, "repos": ["Mol4868/Mol4868.github.io"], "evidence": {"site": ["Сайт открывается", "HTML-таблица", "подключение Bootstrap"], "auth": ["вход через Supabase", "вход по почте и паролю", "выход из аккаунта"], "database": ["Supabase — чтение и запись"], "flutter": ["Flutter-исходники в Git", "успешная Web-сборка в Actions", "Flutter Web загружается на Pages"], "push": ["получение FCM-токена", "регистрация service worker", "подключение пушей из Flutter Web"]}, "sites": ["https://mol4868.github.io/"], "flutterPages": ["https://mol4868.github.io/flutter/"], "note": "Есть веб-пуши и их подключение из Flutter Web."}, {"surname": "Войлокова", "commits": 22, "repos": ["vavoylokova-afk/vavoylokova-afk.github.io"], "evidence": {"site": ["Сайт открывается", "ссылки меню", "HTML-таблица", "подключение Bootstrap"], "auth": ["вход через Firebase", "провайдеры в коде — Google, GitHub", "выход из аккаунта"], "database": [], "flutter": [], "push": []}, "sites": ["https://vavoylokova-afk.github.io/"], "flutterPages": [], "note": "Сайт открывается, файл index.html в нижнем регистре. Есть страницы с таблицей, Bootstrap и Flexbox. По адресу /flutter/ файлы flutter_bootstrap.js и main.dart.js возвращают 404."}, {"surname": "Гладков", "commits": 53, "repos": ["ST1LF/ST1LF.github.io", "ST1LF/googlin", "ST1LF/login"], "evidence": {"site": ["Сайт открывается"], "auth": ["вход через Firebase", "вход через Supabase", "провайдеры в коде — Google, GitHub, Apple", "вход по почте и паролю", "выход из аккаунта"], "database": ["Firestore — чтение и запись"], "flutter": [], "push": ["получение FCM-токена", "регистрация service worker", "фоновый обработчик push"]}, "sites": ["https://st1lf.github.io/"], "flutterPages": [], "note": "В Firestore есть чтение и запись. Веб-пуши реализованы в коде."}, {"surname": "Григорьев", "commits": 2, "repos": ["grigorevivannk-coder/hubbr.github.io"], "evidence": {"site": [], "auth": [], "database": [], "flutter": [], "push": []}, "sites": [], "flutterPages": [], "note": "Статические файлы."}, {"surname": "Григорьева", "commits": 22, "repos": ["ogbbae/firebase", "ogbbae/gdzss", "ogbbae/ogbbae.github.io"], "evidence": {"site": ["Сайт открывается", "ссылки меню", "HTML-таблица"], "auth": ["вход через Firebase", "провайдеры в коде — Google, GitHub", "вход по почте и паролю", "выход из аккаунта"], "database": ["Realtime Database — чтение и запись"], "flutter": [], "push": ["получение FCM-токена"]}, "sites": ["https://ogbbae.github.io/firebase/", "https://ogbbae.github.io/"], "flutterPages": [], "note": ""}, {"surname": "Ибратуллоева", "commits": 41, "repos": ["luzz08/luzz08.github.io"], "evidence": {"site": ["Сайт открывается", "ссылки меню", "HTML-таблица", "подключение Bootstrap"], "auth": ["вход через Firebase", "провайдеры в коде — GitHub", "вход по почте и паролю", "выход из аккаунта"], "database": ["Firestore — чтение и запись"], "flutter": [], "push": []}, "sites": ["https://luzz08.github.io/"], "flutterPages": [], "note": "В Firestore есть чтение и запись."}, {"surname": "Иванов", "commits": 14, "repos": ["Klaponko9/github-auth-demo", "Klaponko9/github_jojo", "Klaponko9/klaponko9.github.io"], "evidence": {"site": ["Сайт открывается", "HTML-таблица"], "auth": ["вход через Firebase", "провайдеры в коде — Google, GitHub", "выход из аккаунта"], "database": ["Realtime Database — запись"], "flutter": [], "push": []}, "sites": ["https://klaponko9.github.io/github_jojo/", "https://klaponko9.github.io/github-auth-demo/"], "flutterPages": [], "note": ""}, {"surname": "Игнатенок", "commits": 5, "repos": ["ariignatenok/ariignatenok.github.io", "ariignatenok/arina"], "evidence": {"site": [], "auth": [], "database": [], "flutter": [], "push": []}, "sites": [], "flutterPages": [], "note": "По ссылкам из таблицы найдены статические файлы. Отдельный планировщик расписания содержит 255 коммитов и не входит в эту проверку."}, {"surname": "Ильянок", "commits": 18, "repos": ["k1ksz/k1ks.github.io", "k1ksz/k1ksgg.github.io"], "evidence": {"site": ["Сайт открывается"], "auth": ["вход через Firebase", "провайдеры в коде — Google, GitHub, Apple", "вход по почте и паролю", "выход из аккаунта"], "database": ["Firestore — чтение и запись"], "flutter": [], "push": ["получение FCM-токена", "фоновый обработчик push"]}, "sites": ["https://k1ksz.github.io/k1ks.github.io/"], "flutterPages": [], "note": "В Firestore есть чтение и запись. Найдены получение токена и опубликованный service worker."}, {"surname": "Имамбаев", "commits": 18, "repos": ["nreizor/nreizor.github.io", "nreizor/ricardo-login", "nreizor/ricardo_database", "nreizor/ricardo_new"], "evidence": {"site": ["Сайт открывается"], "auth": ["вход через Firebase", "провайдеры в коде — Google, GitHub, Apple"], "database": ["Firestore — запись"], "flutter": [], "push": []}, "sites": ["https://nreizor.github.io/", "https://nreizor.github.io/ricardo_database/"], "flutterPages": [], "note": "Запись в Firestore через REST."}, {"surname": "Каменчук", "commits": 7, "repos": ["Sashka52SPB/Sashka52SPB.github.io"], "evidence": {"site": ["Сайт открывается"], "auth": ["вход через Firebase", "провайдеры в коде — Google, GitHub, Apple", "вход по почте и паролю", "выход из аккаунта"], "database": ["Firestore — чтение и запись"], "flutter": [], "push": []}, "sites": ["https://sashka52spb.github.io/"], "flutterPages": [], "note": "В Firestore есть чтение и запись."}, {"surname": "Катаева", "commits": 18, "repos": ["Issa00113/Issa00113.github.io"], "evidence": {"site": ["Сайт открывается", "подключение Bootstrap"], "auth": ["вход через Firebase", "провайдеры в коде — GitHub", "выход из аккаунта"], "database": ["Realtime Database — чтение и запись"], "flutter": ["Flutter Web загружается на Pages"], "push": []}, "sites": ["https://issa00113.github.io/"], "flutterPages": ["https://issa00113.github.io/fluttter/"], "note": ""}, {"surname": "Киркина", "commits": 12, "repos": ["kdkirkina-max/kdkirkina-max.github.io"], "evidence": {"site": ["Сайт открывается", "ссылки меню", "HTML-таблица", "подключение Bootstrap"], "auth": ["вход через Firebase", "вход через Supabase", "провайдеры в коде — Google, GitHub", "выход из аккаунта"], "database": ["Realtime Database — чтение и запись"], "flutter": [], "push": []}, "sites": ["https://kdkirkina-max.github.io/"], "flutterPages": [], "note": "Сайт открывается. В исходной таблице сохранилась отметка 404."}, {"surname": "Кузнецов", "commits": 6, "repos": ["Infidimouls/infidimouls"], "evidence": {"site": ["Сайт открывается"], "auth": ["вход через Firebase", "провайдеры в коде — Google, GitHub, Apple", "вход по почте и паролю", "выход из аккаунта"], "database": ["Firestore — чтение и запись"], "flutter": [], "push": ["получение FCM-токена", "регистрация service worker", "фоновый обработчик push"]}, "sites": ["https://infidimouls.github.io/infidimouls/"], "flutterPages": [], "note": "В Firestore есть чтение и запись. Веб-пуши реализованы в коде."}, {"surname": "Маркова", "commits": 65, "repos": ["marina-markova08/marina-markova08.github.io"], "evidence": {"site": ["Сайт открывается", "подключение Bootstrap"], "auth": ["вход через Firebase", "провайдеры в коде — Google, GitHub", "вход по почте и паролю", "выход из аккаунта"], "database": ["Firestore — чтение и запись", "Realtime Database — чтение"], "flutter": ["Flutter Web загружается на Pages"], "push": []}, "sites": ["https://marina-markova08.github.io/"], "flutterPages": ["https://marina-markova08.github.io/flutter/"], "note": "В Firestore есть чтение и запись."}, {"surname": "Михальцевич", "commits": 11, "repos": ["Krutik0503/Krutik0503.github.io"], "evidence": {"site": ["Сайт открывается", "ссылки меню", "HTML-таблица", "подключение Bootstrap"], "auth": ["вход через Firebase", "провайдеры в коде — Google, GitHub", "выход из аккаунта"], "database": ["Realtime Database — чтение и запись"], "flutter": [], "push": []}, "sites": ["https://krutik0503.github.io/"], "flutterPages": [], "note": ""}, {"surname": "Стадник", "commits": 5, "repos": ["7fsyt66dmk-spec/7fsyt66dmk-spec.github.io"], "evidence": {"site": ["Сайт открывается", "ссылки меню"], "auth": ["вход через Firebase", "провайдеры в коде — Google, GitHub", "вход по почте и паролю"], "database": ["Firestore — чтение и запись"], "flutter": [], "push": []}, "sites": ["https://7fsyt66dmk-spec.github.io/"], "flutterPages": [], "note": "В Firestore есть чтение и запись на собственном сайте."}, {"surname": "Траньков", "commits": 2, "repos": ["evernight180/evernight180.github.io", "evernight180/test.txt"], "evidence": {"site": ["Сайт открывается"], "auth": [], "database": [], "flutter": [], "push": []}, "sites": ["https://evernight180.github.io/"], "flutterPages": [], "note": "Статический сайт."}, {"surname": "Филатова", "commits": 29, "repos": ["sqff4x-lgtm/firebase-auth-page", "sqff4x-lgtm/mdk3091", "sqff4x-lgtm/sqff4x-lgtm.github.io"], "evidence": {"site": ["Сайт открывается", "HTML-таблица"], "auth": ["вход через Firebase", "провайдеры в коде — Google, GitHub", "вход по почте и паролю", "выход из аккаунта"], "database": ["Realtime Database — чтение и запись"], "flutter": [], "push": ["получение FCM-токена"]}, "sites": ["https://sqff4x-lgtm.github.io/"], "flutterPages": [], "note": ""}, {"surname": "Черных", "commits": 28, "repos": ["konstantincernyh6-creator/konstantincernyh6-creator.github.io"], "evidence": {"site": ["Сайт открывается"], "auth": ["вход через Firebase", "провайдеры в коде — Google, GitHub", "выход из аккаунта"], "database": [], "flutter": [], "push": []}, "sites": ["https://konstantincernyh6-creator.github.io/"], "flutterPages": [], "note": "Собственный сайт с авторизацией."}, {"surname": "Чурина", "commits": 24, "repos": ["churmilana09-crypto/churmilana09-crypto.github.io"], "evidence": {"site": ["Сайт открывается", "ссылки меню", "HTML-таблица", "подключение Bootstrap"], "auth": ["вход через Firebase", "провайдеры в коде — Google, GitHub", "вход по почте и паролю", "выход из аккаунта"], "database": ["Supabase — чтение и запись"], "flutter": [], "push": []}, "sites": ["https://churmilana09-crypto.github.io/"], "flutterPages": [], "note": ""}, {"surname": "Шеина", "commits": 28, "repos": ["roseillses/roseillses.github.io"], "evidence": {"site": ["Сайт открывается", "ссылки меню", "HTML-таблица", "подключение Bootstrap"], "auth": ["вход через Firebase", "провайдеры в коде — Google, GitHub", "вход по почте и паролю", "выход из аккаунта"], "database": ["Supabase — чтение и запись"], "flutter": ["Flutter Web загружается на Pages"], "push": []}, "sites": ["https://roseillses.github.io/"], "flutterPages": ["https://roseillses.github.io/flutter/"], "note": ""}]
   </script>
   <script>
     const students = JSON.parse(document.getElementById("snapshot").textContent);
-    const criteria = [
-      "Авторизация", "Чтение из БД", "Запись в БД", "Исходники Flutter",
-      "Сборка Web в Actions", "Flutter Web на Pages", "APK",
-      "FutureBuilder", "Navigator"
+    const sections = [
+      ["site", "Сайт"],
+      ["auth", "Авторизация"],
+      ["database", "Базы данных"],
+      ["flutter", "Flutter Web"],
+      ["push", "Пуши"]
     ];
     const collator = new Intl.Collator("ru");
     const maximumCommits = Math.max(1, ...students.map(student => student.commits ?? 0));
@@ -152,8 +152,8 @@
     const rows = document.getElementById("rows");
 
     document.getElementById("student-count").textContent = students.length;
-    document.getElementById("complete-count").textContent = students.filter(student => student.checks?.length === criteria.length).length;
-    document.getElementById("missing-count").textContent = students.filter(student => student.checks === null).length;
+    document.getElementById("repo-count").textContent = students.filter(student => student.repos.length).length;
+    document.getElementById("flutter-count").textContent = students.filter(student => student.flutterPages.length).length;
 
     function element(tag, classes, content) {
       const node = document.createElement(tag);
@@ -162,55 +162,55 @@
       return node;
     }
 
-    function measure(value, max, classes, title) {
+    function commitBar(value) {
       if (value === null) return element("span", "empty", "Нет данных");
-      const percentage = Math.round(value / max * 100);
-      const group = element("span", "measure " + classes);
-      const valueLabel = classes === "progress" ? percentage + "%" : String(value);
-      group.append(element("span", "", valueLabel));
-      group.title = title;
+      const group = element("span", "measure commits");
+      group.append(element("span", "", String(value)));
       const track = element("span", "track");
       track.setAttribute("aria-hidden", "true");
       const fill = element("span", "fill");
-      fill.style.width = percentage + "%";
+      fill.style.width = Math.round(value / maximumCommits * 100) + "%";
       track.append(fill);
       group.append(track);
       return group;
     }
 
-    function repoLink(spec) {
-      const [repo, branch] = spec.split("@");
-      const link = element("a", "", branch ? repo + " · " + branch : repo);
-      link.href = "https://github.com/" + repo + (branch ? "/tree/" + encodeURIComponent(branch) : "");
-      return link;
+    function link(url, label) {
+      const node = element("a", "", label);
+      node.href = url;
+      return node;
     }
 
     function studentRow(student) {
       const row = element("details", "student");
       const summary = element("summary", "grid");
-      summary.append(
-        element("span", "name", student.surname),
-        measure(student.checks?.length ?? null, criteria.length, "progress", (student.checks?.length ?? 0) + " из " + criteria.length),
-        measure(student.commits, maximumCommits, "commits", student.other ? "Автоматических коммитов: " + student.other : "")
-      );
+      const badges = element("span", "badges");
+      for (const [key, label] of sections) {
+        if (student.evidence[key].length) badges.append(element("span", "badge", label));
+      }
+      if (!badges.children.length) {
+        badges.append(element("span", "empty", student.repos.length ? "Нет подтверждений" : "Нет ссылки"));
+      }
+      summary.append(element("span", "name", student.surname), badges, commitBar(student.commits));
 
       const info = element("div", "info");
-      if (student.checks !== null) {
-        const list = element("ul", "checks");
-        criteria.forEach((criterion, index) => {
-          const passed = student.checks.includes(index + 1);
-          const item = element("li");
-          const mark = element("b", passed ? "" : "pending", passed ? "✓" : "○");
-          mark.setAttribute("aria-label", passed ? "Подтверждено" : "Не подтверждено");
-          item.append(mark, element("span", "", criterion));
-          list.append(item);
-        });
+      if (student.repos.length) {
+        const list = element("dl", "evidence");
+        for (const [key, label] of sections) {
+          list.append(
+            element("dt", "", label),
+            element("dd", "", student.evidence[key].join(" · ") || "Не подтверждено")
+          );
+        }
         info.append(list);
       }
       if (student.note) info.append(element("p", "", student.note));
       if (student.repos.length) {
         const links = element("div", "repo-links");
-        links.append(...student.repos.map(repoLink));
+        links.append(...student.repos.map(repo => link("https://github.com/" + repo, repo)));
+        const flutterUrls = new Set(student.flutterPages);
+        links.append(...student.sites.filter(url => !flutterUrls.has(url)).map(url => link(url, "Открыть сайт")));
+        links.append(...student.flutterPages.map(url => link(url, "Открыть Flutter Web")));
         info.append(links);
       }
       row.append(summary, info);
@@ -222,9 +222,7 @@
       const visible = students.filter(student => student.surname.toLocaleLowerCase("ru").includes(text));
       visible.sort((a, b) => {
         const byName = collator.compare(a.surname, b.surname);
-        if (sort.value === "commits") return (b.commits ?? -1) - (a.commits ?? -1) || byName;
-        if (sort.value === "ready") return (b.checks?.length ?? -1) - (a.checks?.length ?? -1) || byName;
-        return byName;
+        return sort.value === "commits" ? (b.commits ?? -1) - (a.commits ?? -1) || byName : byName;
       });
       rows.replaceChildren(...visible.map(studentRow));
       document.getElementById("no-results").hidden = visible.length > 0;
