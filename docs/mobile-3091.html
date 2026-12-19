@@ -126,15 +126,15 @@
     <section class="method" aria-labelledby="tg-title">
       <h2 id="tg-title">Задания группы из Telegram</h2>
       <p><strong>Сайт.</strong> Опубликовать страницы с меню, HTML-таблицей и вёрсткой на Bootstrap. Задание от 24 сентября.</p>
-      <p><strong>Авторизация.</strong> Настроить вход через Google, GitHub и Apple с Firebase и Supabase, добавить выход. Для Supabase также задали вход по почте и паролю. Задания от 29 октября.</p>
-      <p><strong>Базы данных.</strong> Сделать список данных и форму добавления в Firebase Realtime Database, затем попробовать чтение и запись в Firestore. Задания от 6 ноября, 2 и 12 декабря.</p>
+      <p><strong>Авторизация.</strong> Настроить вход через Google и GitHub с Firebase и Supabase, добавить выход. Для Supabase также задан вход по почте и паролю. Apple — дополнительный вариант. Задания от 29 октября.</p>
+      <p><strong>Базы данных.</strong> Сделать список данных и форму добавления. Для проверки подходит Firestore или Firebase Realtime Database. Задания от 6 ноября, 2 и 12 декабря.</p>
       <p><strong>Flutter Web.</strong> Добавить workflow, который запускает <code>flutter build web</code> и публикует результат. Задание от 12 декабря. Firebase Hosting предложили 19 декабря как альтернативу GitHub Pages.</p>
       <p><strong>Пуши.</strong> Проверить уведомления на сайте и во Flutter. Для сайта требовались получение токена и регистрация service worker. Задания от 12 и 19 декабря.</p>
     </section>
 
     <section class="method" aria-labelledby="method-title">
       <h2 id="method-title">Как читать отчёт</h2>
-      <p>Готовность — среднее по пяти блокам. В каждом блоке считается доля подтверждённых признаков, а каждый блок даёт до 20%. В раскрытой строке показано, какие признаки подтверждены. Коммиты в расчёт процента не входят.</p>
+      <p>Готовность — среднее по пяти блокам. В каждом блоке считается доля подтверждённых признаков, а каждый блок даёт до 20%. Для блока БД берётся Firestore или Realtime Database с наибольшим числом подтверждённых операций. Apple в расчёт не входит. В раскрытой строке показано, какие признаки подтверждены. Коммиты в расчёт процента не входят.</p>
       <p>Плашка означает, что в этом разделе есть подтверждения. Нажмите на фамилию, чтобы увидеть конкретные признаки и ссылки. Вход, операции с БД и пуши проверялись по коду. Успешный вход и доставку уведомлений проверка кода не подтверждает.</p>
       <p>Коммиты — уникальные коммиты с 1 сентября 2026 года по московскому времени в перечисленных репозиториях, включая автоматические. Фильтр применён к дате автора коммита.</p>
       <p>В проверенном коде и доступных сборках совпадений ключей Firebase между студентами группы не найдено.</p>
@@ -153,7 +153,7 @@
       ["flutter", "Flutter Web"],
       ["push", "Пуши"]
     ];
-    const rubric = [["Сайт", [["website", "Сайт опубликован"], ["menu", "Есть меню"], ["table", "Есть HTML-таблица"], ["bootstrap", "Есть вёрстка с Bootstrap"]]], ["Авторизация", [["firebase-auth", "Вход через Firebase"], ["supabase-auth", "Вход через Supabase"], ["google", "Google"], ["github", "GitHub"], ["apple", "Apple"], ["email", "Вход по почте и паролю"], ["logout", "Выход из аккаунта"]]], ["Базы данных", [["realtime-read", "Realtime Database · чтение"], ["realtime-write", "Realtime Database · запись"], ["firestore-read", "Firestore · чтение"], ["firestore-write", "Firestore · запись"]]], ["Flutter Web", [["flutter-source", "Исходники Flutter в Git"], ["actions-success", "Успешная сборка Web в Actions"], ["flutter-live", "Сборка загружается на Pages"]]], ["Пуши", [["token", "Получение токена"], ["worker-register", "Регистрация service worker"], ["worker-handler", "Фоновый обработчик push"], ["flutter-push", "Подключение пушей из Flutter"]]]];
+    const rubric = [["Сайт", [["website", "Сайт опубликован"], ["menu", "Есть меню"], ["table", "Есть HTML-таблица"], ["bootstrap", "Есть вёрстка с Bootstrap"]]], ["Авторизация", [["firebase-auth", "Вход через Firebase"], ["supabase-auth", "Вход через Supabase"], ["google", "Google"], ["github", "GitHub"], ["email", "Вход по почте и паролю"], ["logout", "Выход из аккаунта"]]], ["Базы данных", [["firebase-db-read", "Чтение из Firestore или Realtime Database"], ["firebase-db-write", "Запись в Firestore или Realtime Database"]]], ["Flutter Web", [["flutter-source", "Исходники Flutter в Git"], ["actions-success", "Успешная сборка Web в Actions"], ["flutter-live", "Сборка загружается на Pages"]]], ["Пуши", [["token", "Получение токена"], ["worker-register", "Регистрация service worker"], ["worker-handler", "Фоновый обработчик push"], ["flutter-push", "Подключение пушей из Flutter"]]]];
     const collator = new Intl.Collator("ru");
     const maximumCommits = Math.max(1, ...students.map(student => student.commits ?? 0));
     const query = document.getElementById("query");
@@ -171,9 +171,20 @@
       return node;
     }
 
+    function confirmedSignals(student) {
+      const confirmed = new Set(student.signals);
+      const firestore = ["firestore-read", "firestore-write"];
+      const realtime = ["realtime-read", "realtime-write"];
+      const operations = keys => keys.filter(key => confirmed.has(key)).length;
+      const database = operations(firestore) >= operations(realtime) ? firestore : realtime;
+      if (confirmed.has(database[0])) confirmed.add("firebase-db-read");
+      if (confirmed.has(database[1])) confirmed.add("firebase-db-write");
+      return confirmed;
+    }
+
     function readiness(student) {
       if (!student.repos.length) return null;
-      const confirmed = new Set(student.signals);
+      const confirmed = confirmedSignals(student);
       const points = rubric.reduce((total, [, criteria]) =>
         total + criteria.filter(([id]) => confirmed.has(id)).length / criteria.length, 0);
       return Math.round(100 * points / rubric.length);
@@ -185,7 +196,7 @@
     }
 
     function checklist(student) {
-      const confirmed = new Set(student.signals);
+      const confirmed = confirmedSignals(student);
       const box = element("div", "readiness-details");
       box.append(element("h3", "", "Из чего сложилась готовность"));
       for (const [label, criteria] of rubric) {
