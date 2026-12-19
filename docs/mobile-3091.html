@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#f5f7fb">
-  <title>Готовность работ · МДК 01.01 · 3091</title>
+  <title>Проверка работ · МДК 01.01 · 3091</title>
   <style>
     :root {
       color-scheme: light;
@@ -90,28 +90,29 @@
   <main>
     <header>
       <p class="context">Группа 25290909/3091 · МДК 01.01</p>
-      <h1>Готовность работ</h1>
+      <h1>Проверка работ</h1>
       <p class="subtitle">Период проверки · 1 сентября — 19 декабря 2026</p>
+      <p class="subtitle">Процент показывает долю найденных технических признаков. Задания группы перечислены ниже.</p>
     </header>
 
     <section class="metrics" aria-label="Сводка проверки">
       <div class="metric"><strong id="student-count"></strong><span>В списке группы</span></div>
-      <div class="metric"><strong id="complete-count"></strong><span>Все критерии подтверждены</span></div>
+      <div class="metric"><strong id="complete-count"></strong><span>Все 9 признаков найдены</span></div>
       <div class="metric"><strong id="missing-count"></strong><span>Без подтверждённой ссылки</span></div>
     </section>
 
-    <section class="panel" aria-label="Готовность и коммиты по студентам">
+    <section class="panel" aria-label="Технические признаки и коммиты по студентам">
       <div class="toolbar">
         <label>Фамилия <input id="query" type="search" placeholder="Поиск по фамилии" autocomplete="off"></label>
         <label>Сортировка
           <select id="sort">
-            <option value="ready">По готовности</option>
+            <option value="ready">По доле признаков</option>
             <option value="commits">По коммитам</option>
             <option value="surname">По фамилии</option>
           </select>
         </label>
       </div>
-      <div class="grid head" aria-hidden="true"><span>Фамилия</span><span>Готовность</span><span>Коммиты</span></div>
+      <div class="grid head" aria-hidden="true"><span>Фамилия</span><span>Доля признаков</span><span>Коммиты</span></div>
       <div id="rows"></div>
       <p id="no-results" class="message" hidden role="status">По этой фамилии ничего не найдено.</p>
     </section>
@@ -119,7 +120,8 @@
 
     <section class="method" aria-labelledby="tg-title">
       <h2 id="tg-title">Задания из Telegram</h2>
-      <p>Проверка по сообщениям в чате «МДК 01.01» от 2, 12 и 19 декабря 2026 года. Эти наблюдения дополняют сводку по девяти критериям.</p>
+      <p>В сентябре в чате «МДК 01.01» задали сайт с меню, HTML-таблицей и отдельной страницей Bootstrap. В октябре указали вход через Google, GitHub и Apple с Firebase и Supabase, выход из аккаунта и отдельный вход по почте и паролю в Supabase.</p>
+      <p>В ноябре и декабре задали форму записи и список данных из Firebase Realtime Database, чтение и запись в Firestore, проверку пушей на сайте и во Flutter, а также workflow со сборкой Flutter Web и публикацией. 19 декабря Firebase Hosting предложили как альтернативу GitHub Pages.</p>
       <p><strong>Firestore.</strong> Чтение и запись подтверждены у Быстрова, Гладкова, Ибратуллоевой, Ильянка, Каменчука, Кузнецова, Марковой и Стадник. У Имамбаева найдена запись через REST.</p>
       <p><strong>Веб-пуши.</strong> Получение токена, явная регистрация service worker и фоновый обработчик есть у Быстрова, Гладкова и Кузнецова. У Ильянка есть получение токена и опубликованный worker. У Васильева есть привязка веб-пушей к Flutter Web. Проверка проводилась по коду и опубликованным файлам, доставка уведомлений не проверялась.</p>
       <p><strong>Flutter Web и хостинг.</strong> У Быстрова и Васильева подтверждены успешная сборка через Actions и доступный Flutter Web. У Катаевой, Марковой и Шеиной есть готовая сборка на Pages. Публикацию на Firebase Hosting не подтвердил.</p>
@@ -128,7 +130,7 @@
 
     <section class="method" aria-labelledby="method-title">
       <h2 id="method-title">Как рассчитаны показатели</h2>
-      <p>Готовность — доля подтверждённых пунктов из девяти с одинаковым весом. Учитываются авторизация, чтение и запись в БД, исходники Flutter, сборка Web в Actions, публикация Flutter Web на Pages, APK, FutureBuilder и Navigator.</p>
+      <p>Для сравнения с другими группами проверены девять технических признаков с одинаковым весом. Это авторизация, чтение и запись в БД, исходники Flutter, сборка Web в Actions, публикация Flutter Web на Pages, APK, FutureBuilder и Navigator. В проверенных заданиях группы 3091 я не нашёл требований к APK, FutureBuilder и Flutter Navigator.</p>
       <p>Коммиты — число уникальных коммитов с 1 сентября 2026 года по московскому времени в указанных репозиториях и ветках, включая автоматические. Для отбора используется дата автора коммита. Число коммитов не влияет на готовность. Для строк без подтверждённой ссылки показатели отсутствуют.</p>
     </section>
   </main>
